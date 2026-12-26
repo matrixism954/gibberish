@@ -14,6 +14,61 @@ void cleanup(int sig) {
   exit(EXIT_SUCCESS);
 }
 
+void random_mode(void) {
+  while (true) {
+    int rl = 1 + rand() % (LINES - 1 + 1);
+    int rc = 1 + rand() % (COLS - 1 + 1);
+    int color = 1 + rand() % 18;
+    char c = 33 + rand() % 126;
+
+    attron(COLOR_PAIR(color));
+    mvaddch(rl, rc, c);
+    attroff(COLOR_PAIR(color));
+
+    refresh();
+    
+    usleep(100000);
+  }
+}
+
+void red(void) {
+  while (true) {
+    attron(COLOR_PAIR(1));
+
+    for (int rl = 0; rl < LINES; rl++) {
+      for (int rc = 0; rc < COLS; rc += 6) {
+        for (int i = 0; i < 4 && rc + i < COLS; i++) {
+          char c = 33 + rand() % 94;
+          mvaddch(rl, rc + i, c);
+
+          refresh();
+        }
+      }
+    }
+
+    attroff(COLOR_PAIR(1));
+    napms(1000);
+
+    usleep(100000);
+  }
+}
+
+void green_framebuffer(void) {
+  while (true) {
+    for (int rl = 0; rl < LINES; rl++) {
+      for (int rc = 0; rc < COLS; rc++) {
+        attron(COLOR_PAIR(14));
+        mvaddch(rl, rc, '$');
+        attroff(COLOR_PAIR(14));
+
+        refresh();
+      }
+    }
+
+    sleep(10);
+  }
+}
+
 int main(void) {
   srand((unsigned int)time(NULL));
   int mode = 1 + rand() % 3;
@@ -54,58 +109,15 @@ int main(void) {
 
   switch (mode) {
     case 1:
-      while (true) {
-        int rl = 1 + rand() % (LINES - 1 + 1);
-        int rc = 1 + rand() % (COLS - 1 + 1);
-        int color = 1 + rand() % 18;
-        char c = 33 + rand() % 126;
-
-        attron(COLOR_PAIR(color));
-        mvaddch(rl, rc, c);
-        attroff(COLOR_PAIR(color));
-
-        refresh();
-    
-        usleep(100000);
-      }
+      random();
       break;
 
     case 2:
-      while (true) {
-        attron(COLOR_PAIR(1));
-
-        for (int rl = 0; rl < LINES; rl++) {
-          for (int rc = 0; rc < COLS; rc += 6) {
-            for (int i = 0; i < 4 && rc + i < COLS; i++) {
-              char c = 33 + rand() % 94;
-              mvaddch(rl, rc + i, c);
-
-              refresh();
-            }
-          }
-        }
-
-        attroff(COLOR_PAIR(1));
-        napms(1000);
-
-        usleep(100000);
-      }
+      red();
       break;
 
     case 3:
-      while (true) {
-        for (int rl = 0; rl < LINES; rl++) {
-          for (int rc = 0; rc < COLS; rc++) {
-            attron(COLOR_PAIR(14));
-            mvaddch(rl, rc, '$');
-            attroff(COLOR_PAIR(14));
-
-            refresh();
-          }
-        }
-
-        sleep(10);
-      }
+      green_framebuffer();
       break;
 
     default:
