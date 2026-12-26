@@ -14,7 +14,7 @@ void cleanup(int sig) {
   exit(EXIT_SUCCESS);
 }
 
-void random_mode(void) {
+void rainbow(void) {
   while (true) {
     int rl = 1 + rand() % (LINES - 1 + 1);
     int rc = 1 + rand() % (COLS - 1 + 1);
@@ -69,9 +69,31 @@ void green_framebuffer(void) {
   }
 }
 
+void multicolored(void) {
+  while (true) {
+    int color = 13 + rand() % 6;
+    attron(COLOR_PAIR(color));
+
+    for (int rl = 0; rl < LINES; rl++) {
+      for (int rc = 0; rc < COLS; rc += 2) {
+        for (int i = 0; i < 1 && rc + i < COLS; i++) {
+          mvaddch(rl, rc + i, '@');
+
+          refresh();
+        }
+      }
+    }
+
+    attroff(COLOR_PAIR(color));
+
+    napms(1000);
+    usleep(100000);
+  }
+}
+
 int main(void) {
   srand((unsigned int)time(NULL));
-  int mode = 1 + rand() % 3;
+  int mode = 1 + rand() % 4;
 
   initscr();
   nodelay(stdscr, true);
@@ -109,7 +131,7 @@ int main(void) {
 
   switch (mode) {
     case 1:
-      random();
+      rainbow();
       break;
 
     case 2:
@@ -118,6 +140,10 @@ int main(void) {
 
     case 3:
       green_framebuffer();
+      break;
+
+    case 4:
+      multicolored();
       break;
 
     default:
